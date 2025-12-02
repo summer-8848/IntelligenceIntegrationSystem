@@ -1,0 +1,101 @@
+========================================
+Docker 部署文件清单
+========================================
+
+本次为项目添加了完整的 Docker 部署支持，包括以下文件：
+
+核心文件：
+----------
+1. Dockerfile                    - Docker 镜像构建文件
+2. docker-compose.yml            - Docker Compose 编排配置
+3. .dockerignore                 - Docker 构建忽略规则
+4. .env.example                  - 环境变量配置示例
+
+启动脚本：
+----------
+5. quick-start.sh                - 一键启动脚本（推荐使用）
+6. init-config.sh                - 配置初始化脚本
+
+文档文件：
+----------
+7. DOCKER_DEPLOYMENT.md          - 详细部署指南（英文）
+8. README_DOCKER.md              - Docker 部署说明（中文）
+9. TEST_DOCKER_SETUP.md          - 测试清单和验证指南
+10. DOCKER_FILES_SUMMARY.txt     - 本文件
+
+更新的文件：
+----------
+11. README.md                    - 主文档，添加了 Docker 快速启动章节
+12. .gitignore                   - 添加了 Docker 相关忽略规则
+
+========================================
+使用方法：
+========================================
+
+最简单的方式：
+--------------
+./quick-start.sh
+
+详细步骤：
+---------
+1. 安装 Docker 和 Docker Compose
+2. 克隆项目并初始化子模块
+   git clone <repo-url>
+   git submodule update --init --recursive
+3. 运行快速启动脚本
+   ./quick-start.sh
+4. 创建管理员账号
+   docker exec -it iis-web python Scripts/UserManagerConsole.py
+5. 访问系统
+   http://localhost:5000
+
+========================================
+服务架构：
+========================================
+
+Docker Compose 启动以下服务：
+
+1. mongodb        - MongoDB 数据库 (端口 27017)
+2. web            - IntelligenceHub Web 服务 (端口 5000)
+3. collector      - 新闻采集器服务
+
+所有服务通过 iis-network 网络互联。
+
+========================================
+数据持久化：
+========================================
+
+以下数据通过 Docker volumes 持久化：
+
+- mongodb_data            MongoDB 数据库
+- content_storage         抓取的新闻内容
+- conversion              AI 对话记录
+- intelligence_index      向量索引
+- generated               生成的网页
+- posts                   文章内容
+
+另外，config.json 和 Authentication.db 直接映射到宿主机。
+
+========================================
+常用命令：
+========================================
+
+启动服务：       docker-compose up -d
+停止服务：       docker-compose stop
+重启服务：       docker-compose restart
+查看状态：       docker-compose ps
+查看日志：       docker-compose logs -f
+进入容器：       docker exec -it iis-web bash
+删除服务：       docker-compose down
+删除所有数据：   docker-compose down -v
+
+========================================
+更多信息：
+========================================
+
+详细文档请参阅：
+- DOCKER_DEPLOYMENT.md    - 完整部署指南
+- README_DOCKER.md        - Docker 优势和说明
+- TEST_DOCKER_SETUP.md    - 测试和验证指南
+
+========================================
