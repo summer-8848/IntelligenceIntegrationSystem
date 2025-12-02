@@ -168,6 +168,33 @@
 
 ## 环境配置及部署运行
 
+### 🐳 Docker 一键部署（推荐）
+
+使用 Docker Compose 可以快速启动完整系统，无需手动安装依赖。
+
+#### 快速开始
+
+```bash
+# 1. 克隆项目
+git clone https://github.com/SleepySoft/IntelligenceIntegrationSystem.git
+cd IntelligenceIntegrationSystem
+git submodule update --init --recursive
+
+# 2. 一键启动
+./quick-start.sh
+
+# 3. 创建管理员账号
+docker exec -it iis-web python Scripts/UserManagerConsole.py
+
+# 4. 访问系统
+# 公开页面: http://localhost:5000
+# 登录页面: http://localhost:5000/login
+```
+
+详细的 Docker 部署文档请参阅：[DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md)
+
+### 📦 传统部署方式
+
 #### 依赖软件
 
 + MongoDB

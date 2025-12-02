@@ -1,0 +1,96 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: iis-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-admin123}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    networks:
+      - iis-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: iis-web
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./config.json:/app/config.json
+      - ./Authentication.db:/app/Authentication.db
+      - content_storage:/app/content_storage
+      - conversion:/app/conversion
+      - generated:/app/templates/generated
+      - intelligence_index:/app/IntelligenceIndex
+      - posts:/app/posts
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MONGO_HOST=mongodb
+      - MONGO_PORT=27017
+      # 如果需要代理访问外网，可以设置以下环境变量
+      # - HTTP_PROXY=http://your-proxy:port
+      # - HTTPS_PROXY=http://your-proxy:port
+    networks:
+      - iis-network
+    command: python IntelligenceHubLauncher.py
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/maintenance/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  collector:
+    build: .
+    container_name: iis-collector
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    volumes:
+      - ./config.json:/app/config.json
+      - content_storage:/app/content_storage
+      - conversion:/app/conversion
+    environment:
+      - PYTHONUNBUFFERED=1
+      # 如果需要代理访问外网，可以设置以下环境变量
+      # - HTTP_PROXY=http://your-proxy:port
+      # - HTTPS_PROXY=http://your-proxy:port
+    networks:
+      - iis-network
+    command: python ServiceEngine.py
+
+networks:
+  iis-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local
+  mongodb_config:
+    driver: local
+  content_storage:
+    driver: local
+  conversion:
+    driver: local
+  generated:
+    driver: local
+  intelligence_index:
+    driver: local
+  posts:
+    driver: local

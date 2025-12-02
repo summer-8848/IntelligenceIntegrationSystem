@@ -183,3 +183,10 @@ requirements.txt.bak
 # config file
 config.json
 ai_client_config.py
+
+# Docker
+.env
+*.log
+Authentication.db
+conversion/
+templates/generated/

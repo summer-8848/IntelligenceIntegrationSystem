@@ -1,0 +1,63 @@
+# Git
+.git
+.gitignore
+.gitmodules
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info
+dist
+build
+*.egg
+.venv
+venv
+ENV
+env
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+access.log
+error.log
+server_manager.log
+
+# Generated/Runtime files
+content_storage/
+conversion/
+templates/generated/
+IntelligenceIndex/
+vectordb/
+Authentication.db
+posts/
+
+# Config files (will be created from example)
+config.json
+
+# Docker
+docker-compose*.yml
+Dockerfile
+.dockerignore
+
+# Documentation
+doc/
+*.md
+README_EN.md
+
+# Test files
+Test/
+playground/
+recycled/
+
+# Other
+.DS_Store
